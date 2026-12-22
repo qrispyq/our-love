@@ -1,0 +1,809 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>для тебя ♡</title>
+<style>
+:root {
+  --cream: #faf6ed;
+  --paper: #fffdf8;
+  --pink: #e7c3ca;
+  --rose: #b38e96;
+  --green: #dde7ce;
+  --leaf: #98ad86;
+  --wood: #d9c5ae;
+  --ink: #897b73;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: Georgia, serif;
+  min-height: 100dvh;
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  color: var(--rose);
+  background: var(--paper);
+  border: 1px solid var(--pink);
+  border-radius: 12px;
+  padding: 12px 24px;
+  transition: .3s;
+}
+
+button:hover {
+  background: var(--pink);
+  transform: translateY(-3px);
+}
+
+.scene {
+  display: none;
+  min-height: 100dvh;
+  padding: 25px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+}
+
+.scene.active {
+  display: flex;
+  animation: appear .8s ease both;
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h1, h2 {
+  font-weight: normal;
+  color: var(--rose);
+}
+
+p {
+  line-height: 1.8;
+}
+
+input {
+  width: 180px;
+  padding: 13px;
+  border: 1px solid var(--wood);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+  outline: none;
+  letter-spacing: 6px;
+  margin: 15px;
+}
+
+input:focus {
+  border-color: var(--rose);
+}
+
+.hint {
+  font-size: 13px;
+  color: var(--rose);
+  margin: 18px;
+}
+
+.envelope {
+  position: relative;
+  width: min(290px, 80vw);
+  height: 175px;
+  margin: 45px auto;
+  background: #f3e8da;
+  border: 1px solid var(--wood);
+  border-radius: 5px;
+  perspective: 800px;
+  cursor: pointer;
+  touch-action: none;
+  transition: transform .9s, opacity .9s;
+}
+
+.front {
+  position: absolute;
+  inset: 0;
+  background: #fffaf1;
+  clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+  z-index: 3;
+}
+
+.flap {
+  position: absolute;
+  width: 100%;
+  height: 58%;
+  background: #f8eee2;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top;
+  transition: transform .7s ease;
+  z-index: 5;
+}
+
+.envelope.open .flap {
+  transform: rotateX(180deg);
+  z-index: 0;
+}
+
+.seal {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #ce99a6;
+  font-size: 42px;
+  z-index: 6;
+  transition: opacity .3s;
+}
+
+.envelope.open .seal {
+  opacity: 0;
+}
+
+.letter-preview {
+  position: absolute;
+  inset: 12px;
+  background: var(--paper);
+  border: 1px solid var(--wood);
+  transition: transform .8s ease;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  color: var(--rose);
+}
+
+.envelope.open .letter-preview {
+  transform: translateY(-85px);
+}
+
+.envelope.leaving {
+  transform: translateY(110vh);
+  opacity: 0;
+}
+
+.paper {
+  position: relative;
+  background: var(--paper);
+  width: min(440px, 90vw);
+  padding: 48px 30px;
+  border: 1px solid var(--wood);
+  box-shadow: 0 10px 35px #a58c7615;
+  border-radius: 3px;
+  animation: unfold .8s ease both;
+}
+
+@keyframes unfold {
+  from { opacity: 0; transform: scale(.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.paper.turning {
+  animation: turn .6s ease both;
+}
+
+@keyframes turn {
+  0% { transform: rotateY(0); }
+  50% { transform: rotateY(90deg); }
+  100% { transform: rotateY(0); }
+}
+
+.corner {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 44px;
+  height: 44px;
+  background: #e9dac7;
+  clip-path: polygon(100% 0, 0 100%, 100% 100%);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.meadow {
+  position: relative;
+  width: min(720px, 92vw);
+  aspect-ratio: 1.3;
+  background: var(--green);
+  border-radius: 48% 42% 45% 40%;
+  margin: 15px auto;
+  overflow: hidden;
+}
+
+.path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.table {
+  position: absolute;
+  width: 24%;
+  height: 22%;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.table:hover {
+  background: transparent;
+}
+
+.table-top {
+  position: relative;
+  width: 85%;
+  height: 44%;
+  border-radius: 50%;
+  background: #eadac4;
+  border: 2px solid #cdb69d;
+  box-shadow: 0 5px 0 #cdb69d;
+  display: grid;
+  place-items: center;
+}
+
+.table-top::before,
+.table-top::after {
+  content: "";
+  position: absolute;
+  top: 90%;
+  width: 5px;
+  height: 22px;
+  background: #bca58b;
+  border-radius: 3px;
+}
+
+.table-top::before { left: 20%; }
+.table-top::after { right: 20%; }
+
+.object {
+  font-size: clamp(20px, 4vw, 36px);
+  color: var(--rose);
+  transition: transform .3s;
+}
+
+.table:hover .object {
+  transform: translateY(-7px);
+}
+
+.table-label {
+  font-size: clamp(10px, 2vw, 14px);
+  margin-top: 25px;
+  color: #78866b;
+}
+
+.flower {
+  position: absolute;
+  color: #d6aab6;
+  font-size: 20px;
+  animation: sway 4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(8deg); }
+}
+
+.visited .table-top {
+  box-shadow: 0 5px 0 #cdb69d, 0 0 18px #fffaf1;
+}
+
+#next-final {
+  display: none;
+}
+
+.memory-card {
+  position: relative;
+  padding: 30px 22px;
+  background: var(--paper);
+  border: 1px solid var(--wood);
+  width: min(320px, 85vw);
+  margin: 25px auto;
+  transform: rotate(-2deg);
+  box-shadow: 0 8px 20px #a58c7615;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.tape {
+  position: absolute;
+  top: -10px;
+  left: 35%;
+  width: 30%;
+  height: 25px;
+  background: #dfb6bfaa;
+}
+
+.chat {
+  background: #f3eee8;
+  border-radius: 5px;
+  padding: 18px;
+  text-align: left;
+}
+
+.bubble {
+  padding: 10px;
+  background: var(--pink);
+  border-radius: 10px;
+  margin: 7px 0 20px;
+  font-size: 14px;
+}
+
+.bubble.mine {
+  background: var(--green);
+  text-align: right;
+}
+
+.name {
+  font-size: 12px;
+  color: var(--rose);
+}
+
+.counter {
+  font-size: 48px;
+  letter-spacing: 5px;
+  color: var(--rose);
+  padding: 20px;
+}
+
+.final-table {
+  width: 260px;
+  height: 90px;
+  background: #eadac4;
+  border: 2px solid #cdb69d;
+  border-radius: 50%;
+  position: relative;
+  margin: 60px auto;
+  box-shadow: 0 8px 0 #cdb69d;
+}
+
+.final-table::before,
+.final-table::after {
+  content: "";
+  position: absolute;
+  top: 90%;
+  width: 10px;
+  height: 65px;
+  background: #bca58b;
+  border-radius: 5px;
+}
+
+.final-table::before { left: 20%; }
+.final-table::after { right: 20%; }
+
+.small-envelope {
+  background: var(--paper);
+  border: 1px solid var(--wood);
+  border-radius: 3px;
+  width: 100px;
+  height: 65px;
+  margin: -15px auto;
+  color: var(--rose);
+  font-size: 30px;
+}
+
+[hidden] { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- 01. Вход -->
+<section class="scene active" id="login">
+  <div style="font-size:64px;color:#ce99a6">♡</div>
+  <h1>только для тебя</h1>
+  <p>введи наш маленький секрет</p>
+  <form id="login-form">
+    <input id="password" type="password"
+      inputmode="numeric" maxlength="4"
+      placeholder="••••" aria-label="секретный код">
+    <br>
+    <button type="submit">открыть ♡</button>
+  </form>
+  <div class="hint" id="login-hint">
+    подсказка: день всех влюблённых
+  </div>
+</section>
+
+<!-- 02. Конверт -->
+<section class="scene" id="envelope-scene">
+  <div class="envelope" id="envelope"
+    role="button" tabindex="0"
+    aria-label="открыть конверт">
+    <div class="letter-preview">для тебя ♡</div>
+    <div class="front"></div>
+    <div class="flap"></div>
+    <div class="seal">♥</div>
+  </div>
+  <p class="hint" id="envelope-hint">
+    ↑ потяни клапан вверх
+  </p>
+</section>
+
+<!-- 03. Двустороннее письмо -->
+<section class="scene" id="letter-scene">
+  <div class="paper" id="letter">
+    <div id="letter-front">
+      <h2>любовь моя,</h2>
+      <p>
+        с днём всех влюблённых!
+        я приготовила для тебя
+        кое-что особенное.
+      </p>
+      <p>♡</p>
+      <div class="hint">переверни письмо ↘</div>
+    </div>
+    <div id="letter-back" hidden>
+      <h2>маленькая прогулка</h2>
+      <p>
+        я собрала здесь частички
+        нашей истории.
+      </p>
+      <p>
+        не торопись и просто наслаждайся,
+        любовь моя.
+      </p>
+      <button onclick="show('meadow-scene')">
+        отправиться дальше ♡
+      </button>
+    </div>
+    <div class="corner" id="corner"
+      role="button" tabindex="0"
+      aria-label="перевернуть письмо"></div>
+  </div>
+</section>
+
+<!-- 04. Полянка -->
+<section class="scene" id="meadow-scene">
+  <h2>наша маленькая история</h2>
+  <div class="meadow">
+    <svg class="path" viewBox="0 0 400 300"
+      preserveAspectRatio="none">
+      <path d="M200 310 Q240 245 190 190
+        T205 95 T200 -10"
+        stroke="#f4ecda" stroke-width="24"
+        fill="none" stroke-linecap="round"/>
+    </svg>
+
+    <span class="flower" style="left:9%;top:30%">✿</span>
+    <span class="flower" style="left:42%;top:12%">✿</span>
+    <span class="flower" style="left:87%;top:38%">✿</span>
+    <span class="flower" style="left:38%;top:78%">✿</span>
+    <span class="flower" style="left:80%;top:86%">✿</span>
+    <span class="flower" style="left:13%;top:84%">✿</span>
+
+    <button class="table" style="left:13%;top:15%"
+      onclick="openMemory(0)">
+      <span class="table-top">
+        <span class="object">▤</span>
+      </span>
+      <span class="table-label">знакомство</span>
+    </button>
+
+    <button class="table" style="left:63%;top:15%"
+      onclick="openMemory(1)">
+      <span class="table-top">
+        <span class="object">♡</span>
+      </span>
+      <span class="table-label">начало отношений</span>
+    </button>
+
+    <button class="table" style="left:13%;top:57%"
+      onclick="openMemory(2)">
+      <span class="table-top">
+        <span class="object">▧</span>
+      </span>
+      <span class="table-label">первая встреча</span>
+    </button>
+
+    <button class="table" style="left:63%;top:57%"
+      onclick="openMemory(3)">
+      <span class="table-top">
+        <span class="object">123</span>
+      </span>
+      <span class="table-label">дни вместе</span>
+    </button>
+  </div>
+  <p class="hint">прикоснись к воспоминаниям</p>
+  <button id="next-final" onclick="show('final-scene')">
+    ещё кое-что для тебя ♡
+  </button>
+</section>
+
+<!-- 05. Воспоминания -->
+<section class="scene" id="memory-scene">
+  <h2 id="memory-title"></h2>
+  <p id="memory-date"></p>
+
+  <div class="memory-card" id="memory-card"
+    role="button" tabindex="0"
+    aria-label="перевернуть карточку">
+    <div class="tape"></div>
+    <div id="memory-content"></div>
+  </div>
+
+  <p class="hint" id="memory-hint">
+    прикоснись к карточке, чтобы перевернуть
+  </p>
+  <button id="next-card" onclick="nextCard()">
+    следующее воспоминание
+  </button>
+  <br>
+  <button onclick="show('meadow-scene')">
+    вернуться на полянку
+  </button>
+</section>
+
+<!-- 06. Финальный столик -->
+<section class="scene" id="final-scene">
+  <h2>ещё кое-что для тебя...</h2>
+  <div class="final-table">
+    <button class="small-envelope"
+      onclick="show('invitation-scene')"
+      aria-label="открыть приглашение">♡</button>
+  </div>
+  <p class="hint">открой последнее письмо</p>
+</section>
+
+<!-- 07. Приглашение -->
+<section class="scene" id="invitation-scene">
+  <div class="paper">
+    <h2>приглашение ♡</h2>
+    <p>давай создадим ещё одно воспоминание?</p>
+    <h2>14 февраля 2027</h2>
+    <p>романтическое свидание</p>
+    <p>место и время — пока секрет</p>
+    <p style="color:#ce99a6;font-size:30px">♡</p>
+    <button onclick="location.reload()">
+      посмотреть сначала
+    </button>
+  </div>
+</section>
+
+<script>
+// Временный код для черновика.
+const ACCESS_CODE = "1402";
+
+// Здесь позже появятся настоящие даты.
+const memories = [
+  {
+    title: "наше знакомство",
+    date: "дата пока не добавлена",
+    type: "chat"
+  },
+  {
+    title: "начало отношений",
+    date: "дата пока не добавлена",
+    type: "chat"
+  },
+  {
+    title: "наша первая встреча",
+    date: "дата пока не добавлена",
+    type: "photo"
+  },
+  {
+    title: "столько дней мы вместе",
+    date: "на 14 февраля 2027 года",
+    type: "counter"
+  }
+];
+
+const visited = new Set();
+let currentMemory = 0;
+let cardNumber = 0;
+let flipped = false;
+let envelopeStep = 0;
+let busy = false;
+
+function show(id) {
+  document.querySelectorAll(".scene").forEach(scene => {
+    scene.classList.remove("active");
+  });
+  document.getElementById(id).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+document.getElementById("login-form")
+  .addEventListener("submit", function(e) {
+    e.preventDefault();
+    const value = document.getElementById("password").value;
+
+    if (value === ACCESS_CODE) {
+      show("envelope-scene");
+    } else {
+      document.getElementById("login-hint").textContent =
+        "попробуй ещё раз, любовь моя ♡";
+    }
+  });
+
+function envelopeAction() {
+  if (busy) return;
+
+  const envelope = document.getElementById("envelope");
+
+  if (envelopeStep === 0) {
+    envelope.classList.add("open");
+    envelopeStep = 1;
+    document.getElementById("envelope-hint").textContent =
+      "↑ теперь вытяни письмо";
+  } else {
+    busy = true;
+    envelope.classList.add("leaving");
+    setTimeout(() => {
+      show("letter-scene");
+      busy = false;
+    }, 850);
+  }
+}
+
+function bindGesture(element, action) {
+  let startX = 0;
+  let startY = 0;
+
+  element.addEventListener("pointerdown", e => {
+    startX = e.clientX;
+    startY = e.clientY;
+    element.setPointerCapture(e.pointerId);
+  });
+
+  element.addEventListener("pointerup", e => {
+    const distance = Math.hypot(
+      e.clientX - startX,
+      e.clientY - startY
+    );
+    // Поддержка перетаскивания и обычного нажатия.
+    if (distance >= 0) action();
+  });
+
+  element.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      action();
+    }
+  });
+}
+
+bindGesture(
+  document.getElementById("envelope"),
+  envelopeAction
+);
+
+bindGesture(
+  document.getElementById("corner"),
+  function() {
+    if (busy) return;
+    busy = true;
+
+    const letter = document.getElementById("letter");
+    letter.classList.add("turning");
+
+    setTimeout(() => {
+      const front = document.getElementById("letter-front");
+      const back = document.getElementById("letter-back");
+      front.hidden = !front.hidden;
+      back.hidden = !back.hidden;
+    }, 300);
+
+    setTimeout(() => {
+      letter.classList.remove("turning");
+      busy = false;
+    }, 600);
+  }
+);
+
+function openMemory(index) {
+  currentMemory = index;
+  cardNumber = 0;
+  flipped = false;
+
+  visited.add(index);
+
+  document.querySelectorAll(".table")[index]
+    .classList.add("visited");
+
+  document.getElementById("memory-title").textContent =
+    memories[index].title;
+
+  document.getElementById("memory-date").textContent =
+    memories[index].date;
+
+  if (visited.size === 4) {
+    document.getElementById("next-final").style.display =
+      "inline-block";
+  }
+
+  renderMemory();
+  show("memory-scene");
+}
+
+function renderMemory() {
+  const memory = memories[currentMemory];
+  const content = document.getElementById("memory-content");
+  const isCounter = memory.type === "counter";
+
+  document.getElementById("next-card").hidden = isCounter;
+  document.getElementById("memory-hint").hidden = isCounter;
+
+  if (isCounter) {
+    content.innerHTML = `
+      <div class="counter">···</div>
+      <p>дней вместе</p>
+      <small>точное число добавим позже</small>
+      <p>и это только начало ♡</p>
+    `;
+  } else if (flipped) {
+    content.innerHTML = `
+      <p>здесь будет твоё личное послание
+      на обратной стороне карточки.</p>
+      <p>♡</p>
+    `;
+  } else if (memory.type === "photo") {
+    content.innerHTML = `
+      <div style="background:#dde7ce;
+        padding:65px 10px;color:#98ad86">
+        ваша фотография
+      </div>
+      <p>воспоминание №${cardNumber + 1}</p>
+      <p>♡</p>
+    `;
+  } else {
+    content.innerHTML = `
+      <p>тот самый день</p>
+      <div class="chat">
+        <div class="name">любимая</div>
+        <div class="bubble">пример сообщения ♡</div>
+        <div class="name" style="text-align:right">я</div>
+        <div class="bubble mine">пример ответа</div>
+      </div>
+      <p>♡</p>
+    `;
+  }
+}
+
+function nextCard() {
+  cardNumber = (cardNumber + 1) % 3;
+  flipped = false;
+  renderMemory();
+
+  document.getElementById("memory-card").animate(
+    [
+      { opacity: 0, transform: "translateY(25px)" },
+      { opacity: 1, transform: "rotate(-2deg)" }
+    ],
+    { duration: 450, easing: "ease-out" }
+  );
+}
+
+bindGesture(
+  document.getElementById("memory-card"),
+  function() {
+    if (memories[currentMemory].type === "counter") return;
+    flipped = !flipped;
+    renderMemory();
+  }
+);
+</script>
+</body>
+</html>
