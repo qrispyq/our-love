@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>для тебя ♡</title>
+<style>
+:root {
+  --cream: #faf6ed;
+  --paper: #fffdf8;
+  --pink: #e7c3ca;
+  --rose: #b38e96;
+  --green: #dde7ce;
+  --leaf: #98ad86;
+  --wood: #d9c5ae;
+  --ink: #897b73;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: Georgia, serif;
+  min-height: 100dvh;
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  color: var(--rose);
+  background: var(--paper);
+  border: 1px solid var(--pink);
+  border-radius: 12px;
+  padding: 12px 24px;
+  transition: .3s;
+}
+
+button:hover {
+  background: var(--pink);
+  transform: translateY(-3px);
+}
+
+.scene {
+  display: none;
+  min-height: 100dvh;
+  padding: 25px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+}
+
+.scene.active {
+  display: flex;
+  animation: appear .8s ease both;
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h1, h2 {
+  font-weight: normal;
+  color: var(--rose);
+}
+
+p {
+  line-height: 1.8;
+}
+
+input {
+  width: 180px;
+  padding: 13px;
+  border: 1px solid var(--wood);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+  outline: none;
+  letter-spacing: 6px;
+  margin: 15px;
+}
+
+input:focus {
+  border-color: var(--rose);
+}
+
+.hint {
+  font-size: 13px;
+  color: var(--rose);
+  margin: 18px;
+}
+
+.envelope {
+  position: relative;
+  width: min(290px, 80vw);
+  height: 175px;
+  margin: 45px auto;
+  background: #f3e8da;
+  border: 1px solid var(--wood);
+  border-radius: 5px;
+  perspective: 800px;
+  cursor: pointer;
+  touch-action: none;
+  transition: transform .9s, opacity .9s;
+}
+
+.front {
+  position: absolute;
+  inset: 0;
+  background: #fffaf1;
+  clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+  z-index: 3;
+}
+
+.flap {
+  position: absolute;
+  width: 100%;
+  height: 58%;
+  background: #f8eee2;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top;
+  transition: transform .7s ease;
+  z-index: 5;
+}
+
+.envelope.open .flap {
+  transform: rotateX(180deg);
+  z-index: 0;
+}
+
+.seal {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #ce99a6;
+  font-size: 42px;
+  z-index: 6;
+  transition: opacity .3s;
+}
+
+.envelope.open .seal {
+  opacity: 0;
+}
+
+.letter-preview {
+  position: absolute;
+  inset: 12px;
+  background: var(--paper);
+  border: 1px solid var(--wood);
+  transition: transform .8s ease;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  color: var(--rose);
+}
+
+.envelope.open .letter-preview {
+  transform: translateY(-85px);
+}
+
+.envelope.leaving {
+  transform: translateY(110vh);
+  opacity: 0;
+}
+
+.paper {
+  position: relative;
+  background: var(--paper);
+  width: min(440px, 90vw);
+  padding: 48px 30px;
+  border: 1px solid var(--wood);
+  box-shadow: 0 10px 35px #a58c7615;
+  border-radius: 3px;
+  animation: unfold .8s ease both;
+}
+
+@keyframes unfold {
+  from { opacity: 0; transform: scale(.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.paper.turning {
+  animation: turn .6s ease both;
+}
+
+@keyframes turn {
+  0% { transform: rotateY(0); }
+  50% { transform: rotateY(90deg); }
+  100% { transform: rotateY(0); }
+}
+
+.corner {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 44px;
+  height: 44px;
+  background: #e9dac7;
+  clip-path: polygon(100% 0, 0 100%, 100% 100%);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.meadow {
+  position: relative;
+  width: min(720px, 92vw);
+  aspect-ratio: 1.3;
+  background: var(--green);
+  border-radius: 48% 42% 45% 40%;
+  margin: 15px auto;
+  overflow: hidden;
+}
+
+.path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.table {
+  position: absolute;
+  width: 24%;
+  height: 22%;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.table:hover {
+  background: transparent;
+}
+
+.table-top {
+  position: relative;
+  width: 85%;
+  height: 44%;
+  border-radius: 50%;
+  background: #eadac4;
+  border: 2px solid #cdb69d;
+  box-shadow: 0 5px 0 #cdb69d;
+  display: grid;
+  place-items: center;
+}
+
+.table-top::before,
+.table-top::after {
+  content: "";
+  position: absolute;
+  top: 90%;
+  width: 5px;
+  height: 22px;
+  background: #bca58b;
+  border-radius: 3px;
+}
+
+.table-top::before { left: 20%; }
+.table-top::after { right: 20%; }
+
+.object {
+  font-size: clamp(20px, 4vw, 36px);
+  color: var(--rose);
+  transition: transform .3s;
+}
+
+.table:hover .object {
+  transform: translateY(-7px);
+}
+
+.table-label {
+  font-size: clamp(10px, 2vw, 14px);
+  margin-top: 25px;
+  color: #78866b;
+}
+
+.flower {
+  position: absolute;
+  color: #d6aab6;
+  font-size: 20px;
+  animation: sway 4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(8deg); }
+}
+
+.visited .table-top {
+  box-shadow: 0 5px 0 #cdb69d, 0 0 18px #fffaf1;
+}
+
+#next-final {
+  display: none;
+}
+
+.memory-card {
+  position: relative;
+  padding: 30px 22px;
+  background: var(--paper);
+  border: 1px solid var(--wood);
+  width: min(320px, 85vw);
+  margin: 25px auto;
+  transform: rotate(-2deg);
+  box-shadow: 0 8px 20px #a58c7615;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.tape {
+  position: absolute;
+  top: -10px;
+  left: 35%;
+  width: 30%;
+  height: 25px;
+  background: #dfb6bfaa;
+}
+
+.chat {
+  background: #f3eee8;
+  border-radius: 5px;
+  padding: 18px;
+  text-align: left;
+}
+
+.bubble {
+  padding: 10px;
+  background: var(--pink);
+  border-radius: 10px;
+  margin: 7px 0 20px;
+  font-size: 14px;
+}
+
+.bubble.mine {
+  background: var(--green);
+  text-align: right;
+}
+
+.name {
+  font-size: 12px;
+  color: var(--rose);
+}
+
+.counter {
+  font-size: 48px;
+  letter-spacing: 5px;
+  color: var(--rose);
+  padding: 20px;
+}
+
+.final-table {
+  width: 260px;
+  height: 90px;
+  background: #eadac4;
+  border: 2px solid #cdb69d;
+  border-radius: 50%;
+  position: relative;
+  margin: 60px auto;
+  box-shadow: 0 8px 0 #cdb69d;
+}
+
+.final-table::before,
+.final-table::after {
+  content: "";
+  position: absolute;
+  top: 90%;
+  width: 10px;
+  height: 65px;
+  background: #bca58b;
+  border-radius: 5px;
+}
+
+.final-table::before { left: 20%; }
+.final-table::after { right: 20%; }
+
+.small-envelope {
+  background: var(--paper);
+  border: 1px solid var(--wood);
+  border-radius: 3px;
+  width: 100px;
+  height: 65px;
+  margin: -15px auto;
+  color: var(--rose);
+  font-size: 30px;
+}
+
+[hidden] { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+.story{width:min(780px,94vw);margin:12px auto 20px;perspective:900px}.story-nav{display:flex;align-items:center;justify-content:center;gap:22px;margin:0 0 22px}.story-nav button{font-size:24px;padding:5px 18px}.story-nav button:disabled{opacity:.3;cursor:default;transform:none}.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;padding:14px}.snapshot{margin:0;background:#fffdf8;padding:12px 12px 4px;box-shadow:0 5px 16px #a58c7625;position:relative;transform:rotate(-2deg)}.snapshot:before{content:'';position:absolute;top:-10px;left:32%;width:36%;height:23px;background:#dfb6bfaa;transform:rotate(4deg)}.snapshot img{display:block;width:100%;max-height:480px;object-fit:contain}.snapshot figcaption{padding:7px;color:var(--rose)}.diary{background:#fffaf0;padding:22px;text-align:left;box-shadow:0 4px 16px #a58c7618;transform:rotate(1deg);border:1px solid #e5d7c7;border-radius:2px 5px 3px 7px}.diary small{color:var(--rose);font-style:italic}.diary p{font-style:italic;margin-bottom:0;line-height:1.65}.love-heart{position:relative;width:min(340px,85vw);margin:auto;animation:unfold .8s ease both}.love-heart svg{display:block;width:100%}.heart-words{position:absolute;top:27%;left:16%;width:68%;color:#855762;font-size:clamp(12px,3.5vw,16px);line-height:1.4}.heart-words strong{display:block;font-size:42px;font-weight:normal}.envelope-pair{display:flex;justify-content:center;gap:22px;flex-wrap:wrap}.keepsake{position:relative;width:145px;height:105px;background:linear-gradient(150deg,#f4e4d8 49%,transparent 50%),linear-gradient(210deg,#f4e4d8 49%,#fffdf8 50%);border:1px solid var(--wood);border-radius:4px}.keepsake span{display:block;font-size:30px}.keepsake small{display:block}.back-envelopes{margin-top:15px}.floating-hearts{color:var(--rose);font-size:25px;animation:sway 3s infinite}.scene{overflow-x:hidden}@media(max-width:540px){.spread{grid-template-columns:1fr;gap:18px}.snapshot img{max-height:330px}.diary{padding:16px}.story{width:100%}}
+
+/* Version 0.3 — responsive large-format postcard */
+body {font-size:clamp(17px,1.5vw,23px);}
+.scene {padding:clamp(16px,2.5vw,36px);}
+h1 {font-size:clamp(36px,4vw,64px);margin:12px 0;}
+h2 {font-size:clamp(28px,3vw,48px);margin:10px 0;}
+button {font-size:clamp(16px,1.4vw,21px);padding:15px 30px;}
+.hint {font-size:clamp(15px,1.4vw,20px);margin:16px;}
+#login > div:first-child {font-size:110px !important;}
+input {width:min(290px,80vw);font-size:26px;padding:18px;}
+.envelope {width:min(500px,84vw);height:auto;aspect-ratio:290/175;margin:clamp(65px,13vh,125px) auto 30px;}
+.seal {font-size:clamp(42px,5vw,72px);}
+.envelope.open .letter-preview {transform:translateY(-48%);}
+.letter-preview {font-size:clamp(20px,2.5vw,34px);}
+.paper {width:min(720px,90vw);padding:clamp(32px,5vw,78px) clamp(24px,4vw,64px);}
+.corner {width:72px;height:72px;}
+.meadow {width:min(1320px,94vw,calc(70dvh * 1.65));aspect-ratio:1.65;margin:12px auto;}
+.table {width:28%;height:29%;transform:translate(-7%,-8%);}
+.table:hover {transform:translate(-7%,-12%);}
+.table-top {width:88%;height:49%;}
+.table-top::before,.table-top::after {height:clamp(18px,3vw,42px);width:clamp(5px,.7vw,10px);}
+.object {font-size:clamp(28px,5vw,70px);}
+.table-label {font-size:clamp(13px,1.7vw,25px);margin-top:clamp(22px,3vw,48px);}
+.flower {font-size:clamp(20px,3vw,40px);}
+.story {width:min(1350px,94vw);margin:18px auto 22px;}
+.spread {grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);padding:20px 28px;}
+.snapshot {padding:18px 18px 6px;}
+.snapshot img {max-height:min(68dvh,850px);}
+.snapshot:before {height:34px;top:-15px;}
+.diary {padding:clamp(25px,3.5vw,55px);}
+.diary p {font-size:clamp(19px,1.85vw,29px);line-height:1.65;}
+.diary small {font-size:clamp(16px,1.4vw,22px);}
+.love-heart {width:min(590px,86vw,65dvh);}
+.heart-words {font-size:clamp(14px,2vw,25px);top:27%;line-height:1.35;}
+.heart-words strong {font-size:clamp(42px,6vw,76px);line-height:1.1;}
+.story-nav {gap:32px;}
+.story-nav button {font-size:32px;padding:10px 27px;min-width:64px;}
+.envelope-pair {gap:clamp(20px,5vw,75px);}
+.keepsake {width:clamp(145px,23vw,320px);height:auto;aspect-ratio:1.4;}
+.keepsake span {font-size:clamp(34px,5vw,70px);}
+.keepsake small {font-size:clamp(16px,1.7vw,24px);}
+.final-table {width:min(460px,82vw);height:150px;}
+.small-envelope {width:180px;height:110px;font-size:55px;}
+@media(max-width:700px){
+ .meadow {width:94vw;aspect-ratio:1.05;}
+ .table {width:31%;height:28%;transform:translate(-10%,-5%);}
+ .table:hover {transform:translate(-10%,-8%);}
+ .table-label {font-size:clamp(11px,3vw,17px);margin-top:25px;}
+ .spread {grid-template-columns:1fr;gap:24px;padding:14px;}
+ .snapshot img {max-height:65dvh;}
+ .diary {padding:22px;}
+ .love-heart {width:min(86vw,520px);}
+ .heart-words {font-size:clamp(12px,3.6vw,23px);}
+ .heart-words strong {font-size:clamp(35px,11vw,66px);}
+ .envelope-pair {gap:14px;}
+ .keepsake {width:min(40vw,240px);padding:8px;}
+ .final-table {height:110px;}
+ .small-envelope {width:140px;height:90px;}
+}
+
+
+.login-message{max-width:680px;margin:30px auto;line-height:1.65;}
+.table:disabled{opacity:.38;cursor:default;transform:none;}
+.table:disabled:hover .object{transform:none;}
+.table.available .table-top{box-shadow:0 5px 0 #cdb69d,0 0 24px #fffdf8;}
+.paw-print{animation:paw-appear .4s ease both;}
+@keyframes paw-appear{from{opacity:0}to{opacity:.85}}
+</style>
+</head>
+<body>
+
+<!-- 01. Вход -->
+<section class="scene active" id="login">
+  <div style="font-size:64px;color:#ce99a6">♡</div>
+  <p class="login-message">сегодня замечательный день, чтобы поцеловать тебя. но для этого ты должна ввести пароль</p>
+  <form id="login-form">
+    <input id="password" type="password"
+      inputmode="numeric" maxlength="4"
+      placeholder="••••" aria-label="секретный код">
+    <br>
+    <button type="submit">открыть ♡</button>
+  </form>
+  <div class="hint" id="login-hint">
+    подсказка: день всех влюблённых
+  </div>
+</section>
+
+<!-- 02. Конверт -->
+<section class="scene" id="envelope-scene">
+  <div class="envelope" id="envelope"
+    role="button" tabindex="0"
+    aria-label="открыть конверт">
+    <div class="letter-preview">для тебя ♡</div>
+    <div class="front"></div>
+    <div class="flap"></div>
+    <div class="seal">♥</div>
+  </div>
+  <p class="hint" id="envelope-hint">
+    ↑ потяни клапан вверх
+  </p>
+</section>
+
+<!-- 03. Двустороннее письмо -->
+<section class="scene" id="letter-scene">
+  <div class="paper" id="letter">
+    <div id="letter-front">
+      <p>моя замечательная и прекрасная, хочу показать тебе наш маленький и уютный уголок, который мне удалось создать</p>
+      <p>♡</p>
+      <div class="hint">переверни письмо ↘</div>
+    </div>
+    <div id="letter-back" hidden>
+      <h2>маленькая прогулка</h2>
+      <p>
+        я собрала здесь частички
+        нашей истории.
+      </p>
+      <p>
+        не торопись и просто наслаждайся,
+        любовь моя.
+      </p>
+      <button onclick="show('meadow-scene')">
+        отправиться дальше ♡
+      </button>
+    </div>
+    <div class="corner" id="corner"
+      role="button" tabindex="0"
+      aria-label="перевернуть письмо"></div>
+  </div>
+</section>
+
+<!-- 04. Полянка -->
+<section class="scene" id="meadow-scene">
+  <h2>наша маленькая история</h2>
+  <div class="meadow">
+    <svg class="path" viewBox="0 0 400 300"
+      preserveAspectRatio="none">
+      <path d="M200 310 Q240 245 190 190
+        T205 95 T200 -10"
+        stroke="#f4ecda" stroke-width="24"
+        fill="none" stroke-linecap="round"/>
+    </svg>
+    <svg id="paw-trails" class="path" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+    <span class="flower" style="left:9%;top:30%">✿</span>
+    <span class="flower" style="left:42%;top:12%">✿</span>
+    <span class="flower" style="left:87%;top:38%">✿</span>
+    <span class="flower" style="left:38%;top:78%">✿</span>
+    <span class="flower" style="left:80%;top:86%">✿</span>
+    <span class="flower" style="left:13%;top:84%">✿</span>
+
+    <button class="table" style="left:13%;top:15%"
+      onclick="openMemory(0)">
+      <span class="table-top">
+        <span class="object">▤</span>
+      </span>
+      <span class="table-label">знакомство</span>
+    </button>
+
+    <button class="table" style="left:63%;top:15%"
+      onclick="openMemory(1)">
+      <span class="table-top">
+        <span class="object">♡</span>
+      </span>
+      <span class="table-label">начало отношений</span>
+    </button>
+
+    <button class="table" style="left:13%;top:57%"
+      onclick="openMemory(2)">
+      <span class="table-top">
+        <span class="object">▧</span>
+      </span>
+      <span class="table-label">первая встреча</span>
+    </button>
+
+    <button class="table" style="left:63%;top:57%"
+      onclick="openMemory(3)">
+      <span class="table-top">
+        <span class="object">♡</span>
+      </span>
+      <span class="table-label">дни вместе</span>
+    </button>
+  </div>
+  <p class="hint"><span id="meadow-hint">начни с нашего знакомства ♡</span></p>
+  <button id="next-final" onclick="show('final-scene')">
+    ещё кое-что для тебя ♡
+  </button>
+</section>
+
+<!-- 05. Воспоминания -->
+<section class="scene" id="memory-scene">
+  <h2 id="memory-title"></h2>
+  <p id="memory-date"></p>
+
+  <div id="memory-content" class="story"></div>
+  <nav class="story-nav" aria-label="страницы воспоминания">
+    <button id="prev-card" onclick="nextCard(-1)" aria-label="назад">←</button>
+    <span id="page-count"></span>
+    <button id="next-card" onclick="nextCard(1)" aria-label="вперёд">→</button>
+  </nav>
+  <button onclick="returnToMeadow()">
+    вернуться на полянку
+  </button>
+</section>
+
+<!-- 06. Финальный столик -->
+<section class="scene" id="final-scene">
+  <h2>ещё кое-что для тебя...</h2>
+  <div class="final-table">
+    <button class="small-envelope"
+      onclick="show('invitation-scene')"
+      aria-label="открыть приглашение">♡</button>
+  </div>
+  <p class="hint">открой последнее письмо</p>
+</section>
+
+<!-- 07. Приглашение -->
+<section class="scene" id="invitation-scene">
+  <div class="paper">
+    <h2>приглашение ♡</h2>
+    <p>давай создадим ещё одно воспоминание?</p>
+    <h2>14 февраля 2027</h2>
+    <p>романтическое свидание</p>
+    <p>место и время — пока секрет</p>
+    <p style="color:#ce99a6;font-size:30px">♡</p>
+    <button onclick="location.reload()">
+      посмотреть сначала
+    </button>
+  </div>
+</section>
+
+<script>
+// Временный код для черновика.
+const ACCESS_CODE = "1402";
+
+// Здесь позже появятся настоящие даты.
+const memories = [
+  {
+    title: "наше знакомство",
+    date: "дата пока не добавлена",
+    type: "chat"
+  },
+  {
+    title: "начало отношений",
+    date: "дата пока не добавлена",
+    type: "chat"
+  },
+  {
+    title: "наша первая встреча",
+    date: "дата пока не добавлена",
+    type: "photo"
+  },
+  {
+    title: "столько дней мы вместе",
+    date: "на 14 февраля 2027 года",
+    type: "counter"
+  }
+];
+
+const visited = new Set();
+let currentMemory = 0;
+let cardNumber = 0;
+let flipped = false;
+let envelopeStep = 0;
+let busy = false;
+
+function show(id) {
+  document.querySelectorAll(".scene").forEach(scene => {
+    scene.classList.remove("active");
+  });
+  document.getElementById(id).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+document.getElementById("login-form")
+  .addEventListener("submit", function(e) {
+    e.preventDefault();
+    const value = document.getElementById("password").value;
+
+    if (value === ACCESS_CODE) {
+      show("envelope-scene");
+    } else {
+      document.getElementById("login-hint").textContent =
+        "попробуй ещё раз, любовь моя ♡";
+    }
+  });
+
+function envelopeAction() {
+  if (busy) return;
+
+  const envelope = document.getElementById("envelope");
+
+  if (envelopeStep === 0) {
+    envelope.classList.add("open");
+    envelopeStep = 1;
+    document.getElementById("envelope-hint").textContent =
+      "↑ теперь вытяни письмо";
+  } else {
+    busy = true;
+    envelope.classList.add("leaving");
+    setTimeout(() => {
+      show("letter-scene");
+      busy = false;
+    }, 850);
+  }
+}
+
+function bindGesture(element, action) {
+  let startX = 0;
+  let startY = 0;
+
+  element.addEventListener("pointerdown", e => {
+    startX = e.clientX;
+    startY = e.clientY;
+    element.setPointerCapture(e.pointerId);
+  });
+
+  element.addEventListener("pointerup", e => {
+    const distance = Math.hypot(
+      e.clientX - startX,
+      e.clientY - startY
+    );
+    // Поддержка перетаскивания и обычного нажатия.
+    if (distance >= 0) action();
+  });
+
+  element.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      action();
+    }
+  });
+}
+
+bindGesture(
+  document.getElementById("envelope"),
+  envelopeAction
+);
+
+bindGesture(
+  document.getElementById("corner"),
+  function() {
+    if (busy) return;
+    busy = true;
+
+    const letter = document.getElementById("letter");
+    letter.classList.add("turning");
+
+    setTimeout(() => {
+      const front = document.getElementById("letter-front");
+      const back = document.getElementById("letter-back");
+      front.hidden = !front.hidden;
+      back.hidden = !back.hidden;
+      document.getElementById("corner").hidden = !back.hidden;
+    }, 300);
+
+    setTimeout(() => {
+      letter.classList.remove("turning");
+      busy = false;
+    }, 600);
+  }
+);
+
+const pages = [[{"date": "20.11.2024", "img": "memory-1.webp", "text": "помнишь как все начиналось, бусинка? как мы очень стеснительно и робко потом общались? всего за пару месяцев мы так сблизились, что невозможно было оторваться друг от друга. в те моменты мне казалось, что ты становишься моей вселенной. и я не ошиблась)"}], [{"date": "22.01.2025", "img": "memory-2.webp", "text": "это наш первый раз! волнительный и очень-очень скованный. мы обе очень сильно стеснялись, но так хотели быть вместе, несмотря ни на что!"}, {"date": "21.05.2026", "img": "memory-3.webp", "text": "и печально, и больно, что пришлось на время расстаться друг с другом...но зато! у нас появилась новая история. история, которая показала мне, что в этом мире самое дорогое сокровище и чудо- это ты. и я больше никогда и никому тебя не отдам."}], [{"date": "", "placeholder": true}], [{"date": "14.02.2027", "heart": true}, {"date": "", "img": "cats-1.webp", "text": "раньше мы были маленькими и неуклюжими котятами, которые не понимали как друг с другом ладить"}, {"date": "", "img": "cats-2.webp", "text": "а сейчас мы любящие друг друга кошечки, которые наконец- то обрели настоящее счастье, которое греет душу и сердце. люблю тебя, моя девочка ♡ "}]];
+let unlocked=0;
+const seenPages=pages.map(()=>new Set());
+const trails=[[[151,80],[170,76],[190,80],[210,85],[230,81],[249,80]],[[286,111],[274,127],[250,142],[225,150],[200,158],[174,167],[150,177],[126,186]],[[151,206],[170,202],[190,206],[210,211],[230,207],[249,206]]];
+function updateMeadow(){
+ document.querySelectorAll('.table').forEach((b,i)=>{b.disabled=i>unlocked;b.classList.toggle('visited',visited.has(i));b.classList.toggle('available',i===unlocked&&!visited.has(i));});
+ document.getElementById('meadow-hint').textContent=visited.size===4?'все наши воспоминания ♡':['начни с нашего знакомства ♡','по следам лапок — к началу отношений ♡','теперь — к нашей первой встрече ♡','ещё немного — к дням вместе ♡'][unlocked];
+ document.getElementById('next-final').style.display=visited.size===4?'inline-block':'none';
+ const svg=document.getElementById('paw-trails');
+ svg.innerHTML=trails.slice(0,unlocked).map((points,j)=>points.map(([x,y],i)=>{const next=points[Math.min(i+1,points.length-1)],prev=points[Math.max(0,i-1)];const a=Math.atan2(next[1]-prev[1],next[0]-prev[0])*180/Math.PI+90;return `<g class="paw-print" style="animation-delay:${j===unlocked-1?i*100:0}ms" transform="translate(${x} ${y}) rotate(${a+(i%2?7:-7)}) translate(${i%2?1.5:-1.5} 0) scale(.65)"><g fill="#b39b9d"><path d="M0 -0.8 C-1.3 -0.8 -1.7 .6 -2.7 1.4 C-4 2.7 -3.2 4.4 -1.6 4.1 Q0 3.4 1.6 4.1 C3.2 4.4 4 2.7 2.7 1.4 C1.7 .6 1.3 -.8 0 -.8Z"/><ellipse cx="-3.5" cy="-1.9" rx="1.15" ry="1.55" transform="rotate(-24 -3.5 -1.9)"/><ellipse cx="-1.25" cy="-4" rx="1.15" ry="1.6"/><ellipse cx="1.25" cy="-4" rx="1.15" ry="1.6"/><ellipse cx="3.5" cy="-1.9" rx="1.15" ry="1.55" transform="rotate(24 3.5 -1.9)"/></g></g>`;}).join('')).join('');
+}
+function returnToMeadow(){
+ if(turning)return;
+ if(seenPages[currentMemory].size===pages[currentMemory].length){visited.add(currentMemory);if(currentMemory===unlocked&&unlocked<3)unlocked++;}
+ updateMeadow();show('meadow-scene');
+}
+let opened = false;
+let turning = false;
+function openMemory(index) {
+ if(index>unlocked)return;
+ currentMemory=index; cardNumber=0; opened=index!==1; turning=false;
+
+ document.getElementById('memory-title').textContent=memories[index].title;
+
+ renderMemory(); show('memory-scene');
+}
+function renderMemory(){
+ const page=pages[currentMemory][cardNumber];
+ const content=document.getElementById('memory-content');
+ document.getElementById('memory-date').textContent=page.date;
+ const nav=document.querySelector('.story-nav');
+ nav.hidden=pages[currentMemory].length===1 || !opened;
+ document.getElementById('prev-card').disabled=cardNumber===0;
+ document.getElementById('next-card').disabled=cardNumber===pages[currentMemory].length-1;
+ document.getElementById('page-count').textContent=(cardNumber+1)+' / '+pages[currentMemory].length;
+ if(!opened){
+ content.innerHTML=`<div class="envelope-pair">${pages[1].map((p,i)=>`<button class="keepsake" onclick="openKeepsake(${i})"><span>♡</span><small>${p.date}</small></button>`).join('')}</div><p>открой наши письма ♡</p>`; return;
+ }
+ seenPages[currentMemory].add(cardNumber);
+ if(page.heart){content.innerHTML=`<div class="love-heart"><svg viewBox="0 0 340 310" aria-hidden="true"><path d="M170 294 C140 264 15 179 15 94 C15 12 117 -5 170 65 C223 -5 325 12 325 94 C325 179 200 264 170 294Z" fill="#e9c5ce" stroke="#d3a5b1"/></svg><div class="heart-words">а сейчас мы уже <strong>269</strong> дней вместе.<br>и с каждым днем я люблю тебя все сильнее и сильнее</div></div>`;return;}
+ if(page.placeholder){content.innerHTML='<div class="diary">наша фотография и воспоминание появятся здесь ♡</div>';return;}
+ content.innerHTML=`<div class="spread ${currentMemory===3?'cats':''}"><figure class="snapshot"><img src="${page.img}" alt="${currentMemory===3?'две обнимающиеся кошечки':'скриншот воспоминания'}"><figcaption>♡</figcaption></figure><article class="diary"><small>из нашего дневника...</small><p>${page.text}</p></article></div>${currentMemory===1?'<button class="back-envelopes" onclick="opened=false;renderMemory()">к конвертикам</button>':''}${currentMemory===3&&cardNumber===2?'<div class="floating-hearts" aria-hidden="true">♡　♡　♡</div>':''}`;
+}
+function openKeepsake(i){cardNumber=i;opened=true;renderMemory();document.getElementById('memory-content').animate([{opacity:0,transform:'translateY(20px)'},{opacity:1,transform:'translateY(0)'}],{duration:450});}
+function nextCard(delta=1){
+ if(turning)return;const next=cardNumber+delta;if(next<0||next>=pages[currentMemory].length)return;
+ turning=true;const el=document.getElementById('memory-content');
+ el.animate([{transform:'perspective(900px) rotateY(0)'},{transform:'perspective(900px) rotateY(85deg)',opacity:0}],{duration:220,fill:'forwards'}).onfinish=function(){this.cancel();cardNumber=next;renderMemory();el.animate([{transform:'perspective(900px) rotateY(-85deg)',opacity:0},{transform:'perspective(900px) rotateY(0)',opacity:1}],{duration:280}).onfinish=()=>turning=false;};
+}
+updateMeadow();
+</script>
+</body>
+</html>
